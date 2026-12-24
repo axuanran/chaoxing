@@ -49,7 +49,8 @@ class SessionManager:
         self._session = requests.Session()
         self._session.mount("https://", HTTPAdapter(max_retries=10))
         self._session.mount("http://", HTTPAdapter(max_retries=10))
-        self._session.request = functools.partial(self._session.request, timeout=5)
+        # TLS 握手计入连接超时；显式指定的接口超时仍优先。
+        self._session.request = functools.partial(self._session.request, timeout=(15, 20))
         # For debug purposes
         # self._session.verify=False
         self._session.headers.clear()
